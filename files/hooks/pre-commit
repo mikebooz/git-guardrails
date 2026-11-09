@@ -1,0 +1,24 @@
+#!/bin/bash
+exec < /dev/tty
+if ! git diff --quiet; then
+  git diff --name-only
+  read -n 1 -p "WARNING: You have unstaged changes in your working directory. Continue? (y,N) " confirm
+  printf "\n"
+  if [[ "${confirm,,}" != "y" ]]; then
+    printf "Aborting commit.\n"
+    exit 1
+  fi
+fi
+
+# Run tests
+project_root=`git rev-parse --show-toplevel`
+
+# Python: tox
+if [ -e "${project_root}/tox.ini" ]; then
+  read -n 1 -p "TEST: Would you like to run the tox tests in this repo? (Y,n) " confirm_tox
+  printf "\n"
+  if [[ "${confirm_tox,,}" != "n" ]]; then
+    tox
+  fi
+fi
+exit 0
